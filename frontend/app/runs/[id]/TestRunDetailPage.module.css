@@ -1,0 +1,109 @@
+/* Run detail page frame (mirrors TestRunListPage.module.css shape). */
+
+.page {
+  min-height: 100vh;
+  background: var(--tv-page-bg);
+  color: var(--tv-ink);
+}
+
+.frame {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 32px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.skeletonLine {
+  height: 28px;
+  width: 40%;
+  border-radius: 6px;
+  background: var(--tv-skeleton-bg);
+}
+
+.skeletonCards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.skeletonCard {
+  height: 86px;
+  border-radius: 8px;
+  background: var(--tv-skeleton-bg);
+}
+
+.skeletonBlock {
+  height: 56px;
+  border-radius: 8px;
+  background: var(--tv-skeleton-bg);
+}
+
+.stateBox {
+  padding: 32px;
+  text-align: center;
+  color: var(--tv-text-secondary);
+  background: var(--tv-card-bg);
+  border: 1px solid var(--tv-border);
+  border-radius: 8px;
+}
+
+.stateBox p {
+  margin: 0 0 12px;
+}
+
+.retryButton {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--tv-button-border);
+  border-radius: 6px;
+  background: var(--tv-card-bg);
+  color: var(--tv-ink);
+  cursor: pointer;
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.searchInput {
+  flex: 1 1 240px;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border: 1px solid var(--tv-button-border);
+  border-radius: 6px;
+  background: var(--tv-card-bg);
+}
+
+.controlButton {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--tv-button-border);
+  border-radius: 6px;
+  background: var(--tv-card-bg);
+  color: var(--tv-ink);
+  cursor: pointer;
+}
+
+.emptyState {
+  padding: 32px;
+  text-align: center;
+  color: var(--tv-text-secondary);
+}

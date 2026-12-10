@@ -1,0 +1,101 @@
+/* One run card (mockups/Runs.dc.html row). Values replicate the mockup's
+ * inline styles; colors come from app/globals.css --tv-* vars.
+ */
+.card {
+  position: relative;
+  background: var(--tv-card-bg);
+  border: 1px solid var(--tv-border);
+  border-radius: 8px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.badge {
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.badgeFailed {
+  color: var(--tv-red);
+  background: var(--tv-badge-failed-bg);
+}
+
+.badgePassed {
+  color: var(--tv-green);
+  background: var(--tv-badge-passed-bg);
+}
+
+.name {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--tv-link);
+  text-decoration: none;
+}
+
+/* Stretched link: the whole card is the click target (SHU-158), while
+ * the anchor stays the single focusable/announced element. */
+.name::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+}
+
+.card:hover {
+  border-color: var(--tv-link);
+}
+
+.card:hover .name,
+.name:focus-visible {
+  color: var(--tv-link-hover);
+}
+
+.received {
+  margin-left: auto;
+  color: var(--tv-text-secondary);
+  white-space: nowrap;
+}
+
+.bar {
+  display: flex;
+  height: 8px;
+  gap: 2px;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.stats {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 12px;
+}
+
+.statLabel {
+  font-size: 12px;
+  color: var(--tv-text-secondary);
+}
+
+.statValue {
+  margin: 2px 0 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.meta {
+  font-size: 12px;
+  color: var(--tv-text-secondary);
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,60 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites name="main #1482">
+  <testsuite name="com.shop.checkout.PaymentServiceTest" hostname="ci-runner-03" timestamp="2026-12-08T12:02:00+00:00" time="2.702">
+    <testcase name="authorizesValidCard" classname="com.shop.checkout.PaymentServiceTest" time="0.142"/>
+    <testcase name="capturesAuthorizedPayment" classname="com.shop.checkout.PaymentServiceTest" time="2.318">
+      <failure type="org.opentest4j.AssertionFailedError" message="expected: &lt;CAPTURED&gt; but was: &lt;PENDING&gt;">org.opentest4j.AssertionFailedError: expected: &lt;CAPTURED&gt; but was: &lt;PENDING&gt;
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1145)
+	at com.shop.checkout.PaymentServiceTest.capturesAuthorizedPayment(PaymentServiceTest.java:88)</failure>
+      <system-out>12:00:11 WARN  PaymentGateway - slow response (877 ms), retrying</system-out>
+      <system-out>12:01:23 DEBUG http-client - POST /v1/payments/capture attempt=1 requestId=req-48221</system-out>
+      <system-out>12:02:19 ERROR PaymentGateway - capture rejected: expected status CAPTURED, got PENDING</system-out>
+      <system-out>12:03:00 DEBUG http-client - POST /v1/payments/capture attempt=2 requestId=req-48233</system-out>
+      <system-out>12:04:41 WARN  PaymentGateway - slow response (918 ms), retrying</system-out>
+      <system-out>12:05:02 DEBUG http-client - POST /v1/payments/capture attempt=3 requestId=req-48249</system-out>
+    </testcase>
+    <testcase name="rejectsExpiredCard" classname="com.shop.checkout.PaymentServiceTest" time="0.037"/>
+    <testcase name="refundsPartialAmount" classname="com.shop.checkout.PaymentServiceTest" time="0.205"/>
+  </testsuite>
+  <testsuite name="com.shop.checkout.OrderRepositoryIT" hostname="ci-runner-03" timestamp="2026-12-08T12:02:00+00:00" time="30.615">
+    <testcase name="savesOrderWithLineItems" classname="com.shop.checkout.OrderRepositoryIT" time="0.611"/>
+    <testcase name="findsOrdersByCustomer" classname="com.shop.checkout.OrderRepositoryIT" time="30.004">
+      <error type="java.sql.SQLTransientConnectionException" message="HikariPool-1 - Connection is not available, request timed out after 30000ms.">java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available
+	at com.zaxxer.hikari.pool.HikariPool.createTimeoutException(HikariPool.java:696)
+	at com.zaxxer.hikari.pool.HikariPool.getConnection(HikariPool.java:181)
+	at com.shop.checkout.OrderRepository.findByCustomer(OrderRepository.java:54)
+	at com.shop.checkout.OrderRepositoryIT.findsOrdersByCustomer(OrderRepositoryIT.java:71)</error>
+      <system-out>12:00:05 INFO  HikariPool - pool stats (total=10, active=4, idle=6, waiting=0)</system-out>
+      <system-out>12:01:30 INFO  HikariPool - pool stats (total=10, active=7, idle=3, waiting=1)</system-out>
+      <system-out>12:03:12 INFO  HikariPool - pool stats (total=10, active=10, idle=0, waiting=4)</system-out>
+      <system-out>12:05:44 WARN  HikariPool - pool stats (total=10, active=10, idle=0, waiting=8)</system-out>
+      <system-out>12:06:31 ERROR HikariPool - Connection is not available, request timed out</system-out>
+      <system-err>WARNING: connection leak detection triggered</system-err>
+      <system-err>java.lang.Exception: Apparent connection leak detected</system-err>
+      <system-err>at com.shop.checkout.OrderRepository.streamAll(OrderRepository.java:92)</system-err>
+    </testcase>
+    <testcase name="deletesCancelledOrders" classname="com.shop.checkout.OrderRepositoryIT" time="0.0">
+      <skipped type="Skipped" message="Disabled until the soft-delete migration lands"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="com.shop.checkout.CartTest" hostname="ci-runner-03" timestamp="2026-12-08T12:02:00+00:00" time="0.024">
+    <testcase name="addsItemToEmptyCart" classname="com.shop.checkout.CartTest" time="0.004"/>
+    <testcase name="mergesDuplicateItems" classname="com.shop.checkout.CartTest" time="0.006"/>
+    <testcase name="appliesPercentageDiscount" classname="com.shop.checkout.CartTest" time="0.011">
+      <system-out>Applying discount SAVE10</system-out>
+      <system-out>Subtotal: 120.00</system-out>
+      <system-out>Discount: 12.00</system-out>
+      <system-out>Total: 108.00</system-out>
+    </testcase>
+    <testcase name="removesItem" classname="com.shop.checkout.CartTest" time="0.003"/>
+  </testsuite>
+  <testsuite name="com.shop.checkout.TaxCalculatorTest" hostname="ci-runner-03" timestamp="2026-12-08T12:02:00+00:00" time="0.032">
+    <testcase name="calculatesDomesticTax" classname="com.shop.checkout.TaxCalculatorTest" time="0.008"/>
+    <testcase name="roundsHalfUp" classname="com.shop.checkout.TaxCalculatorTest" time="0.019">
+      <failure type="org.opentest4j.AssertionFailedError" message="expected: &lt;10.13&gt; but was: &lt;10.12&gt;">org.opentest4j.AssertionFailedError: expected: &lt;10.13&gt; but was: &lt;10.12&gt;
+	at com.shop.checkout.TaxCalculatorTest.roundsHalfUp(TaxCalculatorTest.java:42)</failure>
+    </testcase>
+    <testcase name="exemptsZeroRatedGoods" classname="com.shop.checkout.TaxCalculatorTest" time="0.005"/>
+  </testsuite>
+</testsuites>

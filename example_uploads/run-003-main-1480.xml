@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites name="main #1480">
+  <testsuite name="com.shop.checkout.PaymentServiceTest" hostname="ci-runner-03" timestamp="2026-12-07T21:14:00+00:00" time="0.4">
+    <testcase name="test-01" classname="com.shop.checkout.PaymentServiceTest" time="0.1"/>
+    <testcase name="test-02" classname="com.shop.checkout.PaymentServiceTest" time="0.1"/>
+    <testcase name="test-03" classname="com.shop.checkout.PaymentServiceTest" time="0.1"/>
+    <testcase name="test-04" classname="com.shop.checkout.PaymentServiceTest" time="0.1"/>
+  </testsuite>
+  <testsuite name="com.shop.checkout.OrderRepositoryIT" hostname="ci-runner-03" timestamp="2026-12-07T21:14:00+00:00" time="0.3">
+    <testcase name="test-05" classname="com.shop.checkout.OrderRepositoryIT" time="0.1"/>
+    <testcase name="test-06" classname="com.shop.checkout.OrderRepositoryIT" time="0.1"/>
+    <testcase name="test-07" classname="com.shop.checkout.OrderRepositoryIT" time="0.1"/>
+  </testsuite>
+  <testsuite name="com.shop.checkout.CartTest" hostname="ci-runner-03" timestamp="2026-12-07T21:14:00+00:00" time="0.4">
+    <testcase name="test-08" classname="com.shop.checkout.CartTest" time="0.1"/>
+    <testcase name="test-09" classname="com.shop.checkout.CartTest" time="0.1"/>
+    <testcase name="test-10" classname="com.shop.checkout.CartTest" time="0.1"/>
+    <testcase name="test-11" classname="com.shop.checkout.CartTest" time="0.1"/>
+  </testsuite>
+  <testsuite name="com.shop.checkout.TaxCalculatorTest" hostname="ci-runner-03" timestamp="2026-12-07T21:14:00+00:00" time="4.5">
+    <testcase name="test-12" classname="com.shop.checkout.TaxCalculatorTest" time="0.1"/>
+    <testcase name="test-13" classname="com.shop.checkout.TaxCalculatorTest" time="0.1"/>
+    <testcase name="test-14" classname="com.shop.checkout.TaxCalculatorTest" time="4.3"/>
+  </testsuite>
+</testsuites>

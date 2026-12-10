@@ -1,0 +1,8 @@
+/* MUI Pagination wrapper: the nav row is MUI-styled via app/theme.ts;
+ * only this layout shell lives here.
+ */
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}

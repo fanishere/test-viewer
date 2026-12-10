@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: test-viewer-db
+    env_file: .env
+    ports:
+      - "5500:5432"
+    volumes:
+      - test_viewer_pgdata:/var/lib/postgresql/data
+      - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_USER}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: ./api
+    container_name: test-viewer-api
+    env_file: .env
+    environment:
+      # Override the local .env URL for the compose network, where the db
+      # is at db:5432. Parts are interpolated from .env at up time, so this
+      # file carries no secret literal.
+      POSTGRES_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_USER}
+      # Browser origin(s) allowed to call the API (SHU-153 §1): the Next.js
+      # dev server. 3000 when free, 3003 when Docker's proxy holds 3000.
+      CORS_ORIGINS: http://localhost:3000,http://localhost:3003
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  test_viewer_pgdata:

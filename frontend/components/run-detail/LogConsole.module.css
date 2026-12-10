@@ -1,0 +1,104 @@
+/* Dark log console (mockup): #161a22 chrome, line-number gutter,
+ * ERROR/WARN line coloring, wrap toggle + copy tools. */
+
+.console {
+  border: 1px solid var(--tv-console-border);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--tv-console-bg);
+  color: var(--tv-console-text);
+}
+
+.chrome {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px 0 0;
+}
+
+.toggle {
+  flex: 1;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--tv-console-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.chevron {
+  width: 12px;
+}
+
+.label {
+  font-family: var(--font-mono), "JetBrains Mono", monospace;
+  font-weight: 600;
+}
+
+.lineCount {
+  color: var(--tv-console-muted);
+}
+
+.tool {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--tv-console-tool-border);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--tv-console-text);
+  cursor: pointer;
+}
+
+.viewer {
+  max-height: 320px;
+  overflow: auto;
+  border-top: 1px solid var(--tv-console-border);
+  padding: 8px 0;
+  font-family: var(--font-mono), "JetBrains Mono", monospace;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.line {
+  display: flex;
+  gap: 12px;
+  padding: 0 12px;
+}
+
+.lineNumber {
+  flex: none;
+  width: 32px;
+  text-align: right;
+  color: var(--tv-console-line-number);
+  user-select: none;
+}
+
+.lineDefault {
+  white-space: pre;
+  min-width: 0;
+  color: var(--tv-console-text);
+}
+
+.lineError {
+  white-space: pre;
+  min-width: 0;
+  color: var(--tv-console-error);
+}
+
+.lineWarn {
+  white-space: pre;
+  min-width: 0;
+  color: var(--tv-console-warn);
+}
+
+.wrapped .lineDefault,
+.wrapped .lineError,
+.wrapped .lineWarn {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

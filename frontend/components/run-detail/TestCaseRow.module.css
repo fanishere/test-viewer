@@ -1,0 +1,87 @@
+/* Test row + expanded body (mockup): status mark, mono test name, time;
+ * body shows class line, problem box with trace, log consoles. */
+
+.case {
+  border-top: 1px solid var(--tv-row-divider);
+}
+
+.row {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px 8px 40px;
+  border: 0;
+  background: var(--tv-card-bg);
+  text-align: left;
+  color: var(--tv-ink);
+  cursor: pointer;
+}
+
+.chevron {
+  width: 12px;
+  color: var(--tv-text-secondary);
+}
+
+.status {
+  flex: none;
+  width: 72px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono), "JetBrains Mono", monospace;
+  font-size: 13px;
+}
+
+.time {
+  color: var(--tv-text-secondary);
+}
+
+.body {
+  padding: 12px 16px 16px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.classname {
+  color: var(--tv-text-secondary);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.problemBox {
+  border: 1px solid;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.problemHead {
+  padding: 10px 12px;
+  overflow-wrap: anywhere;
+}
+
+.problemKind {
+  font-weight: 700;
+}
+
+.problemMessage {
+  margin-top: 4px;
+  white-space: pre-wrap;
+}
+
+.trace {
+  margin: 0;
+  padding: 12px;
+  max-height: 220px;
+  overflow: auto;
+  font-family: var(--font-mono), "JetBrains Mono", monospace;
+  font-size: 12px;
+  line-height: 1.6;
+}

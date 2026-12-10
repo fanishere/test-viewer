@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites name="main #1455">
+  <testsuite name="com.shop.checkout.PaymentServiceTest" hostname="ci-runner-03" timestamp="2026-11-30T04:14:00+00:00" time="0.4">
+    <testcase name="test-01" classname="com.shop.checkout.PaymentServiceTest" time="0.1">
+      <failure type="org.opentest4j.AssertionFailedError" message="seed failure in run 27 (main #1455)">org.opentest4j.AssertionFailedError: seed failure
+	at com.shop.checkout.CartTest.seedCase(CartTest.java:67)</failure>
+    </testcase>
+    <testcase name="test-02" classname="com.shop.checkout.PaymentServiceTest" time="0.1"/>
+    <testcase name="test-03" classname="com.shop.checkout.PaymentServiceTest" time="0.1"/>
+    <testcase name="test-04" classname="com.shop.checkout.PaymentServiceTest" time="0.1"/>
+  </testsuite>
+  <testsuite name="com.shop.checkout.OrderRepositoryIT" hostname="ci-runner-03" timestamp="2026-11-30T04:14:00+00:00" time="0.3">
+    <testcase name="test-05" classname="com.shop.checkout.OrderRepositoryIT" time="0.1">
+      <error type="java.sql.SQLTransientConnectionException" message="HikariPool-1 - Connection is not available, request timed out after 30000ms. (seed run 27)">java.sql.SQLTransientConnectionException: seed connection failure
+	at com.shop.checkout.OrderRepositoryIT.seedCase(OrderRepositoryIT.java:87)</error>
+    </testcase>
+    <testcase name="test-06" classname="com.shop.checkout.OrderRepositoryIT" time="0.1"/>
+    <testcase name="test-07" classname="com.shop.checkout.OrderRepositoryIT" time="0.1"/>
+  </testsuite>
+  <testsuite name="com.shop.checkout.CartTest" hostname="ci-runner-03" timestamp="2026-11-30T04:14:00+00:00" time="0.4">
+    <testcase name="test-08" classname="com.shop.checkout.CartTest" time="0.1"/>
+    <testcase name="test-09" classname="com.shop.checkout.CartTest" time="0.1"/>
+    <testcase name="test-10" classname="com.shop.checkout.CartTest" time="0.1"/>
+    <testcase name="test-11" classname="com.shop.checkout.CartTest" time="0.1"/>
+  </testsuite>
+  <testsuite name="com.shop.checkout.TaxCalculatorTest" hostname="ci-runner-03" timestamp="2026-11-30T04:14:00+00:00" time="2.2">
+    <testcase name="test-12" classname="com.shop.checkout.TaxCalculatorTest" time="0.1"/>
+    <testcase name="test-13" classname="com.shop.checkout.TaxCalculatorTest" time="0.1"/>
+    <testcase name="test-14" classname="com.shop.checkout.TaxCalculatorTest" time="2.0"/>
+  </testsuite>
+</testsuites>

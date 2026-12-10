@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>JUnit Test Results Viewer</title>
+<link rel="stylesheet" href="./vendor/google-fonts/fonts.css">
+<script src="./vendor/open-from-disk.js" data-key="4f7d0c8e-280b-4955-9ff0-0eada876e708" data-page="Main.dc.html" onerror="if(location.protocol==='file:')document.addEventListener('DOMContentLoaded',function(){document.body.textContent='This page needs the files beside it. Extract the whole .zip file first, then open the page from the extracted folder.'})"></script>
+<script src="./vendor/react.js"></script>
+<script src="./vendor/react-dom.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1d4ed8}a:hover{color:#1e3a8a}
+button,input{font:inherit}
+button{cursor:pointer}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #f4f5f7; color: #16181d; font-family: Inter, system-ui, sans-serif; font-size: 14px">
+<div style="max-width: 1120px; margin: 0 auto; padding: 32px 20px; display: flex; flex-direction: column; gap: 16px">
+
+<nav aria-label="Pages"><a href="Runs.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; font-weight: 600">← All test runs</a></nav>
+
+<header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
+  <div>
+    <h1 style="margin: 0; font-size: 24px">Test results</h1>
+    <div style="color: #535a66; margin-top: 4px">main #1482 · received Dec 8, 2026, 12:02 PM · sample data</div>
+  </div>
+  <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+    <div style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; padding: 8px 14px; border-radius: 6px; background: #b42318; color: #ffffff; font-weight: 600">{{verdict}}</div>
+    <button onClick="{{openUpload}}" style="min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 16px; border: 0; border-radius: 6px; background: #1d4ed8; color: #ffffff; font-weight: 600"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"></path></svg>Upload results</button>
+  </div>
+</header>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px">
+  <sc-for list="{{stats}}" as="s" hint-placeholder-count="5">
+    <button onClick="{{s.pick}}" aria-pressed="{{s.on}}" style="text-align: left; padding: 14px 16px; background: #ffffff; border: 2px solid {{s.border}}; border-radius: 8px; color: #16181d">
+      <div style="font-size: 28px; font-weight: 700; color: {{s.color}}">{{s.count}}</div>
+      <div style="color: #535a66">{{s.label}}</div>
+    </button>
+  </sc-for>
+</div>
+
+<div role="img" aria-label="{{barLabel}}" style="display: flex; height: 10px; gap: 2px; border-radius: 5px; overflow: hidden">
+  <sc-for list="{{bar}}" as="b" hint-placeholder-count="4"><div style="flex: {{b.n}} 1 0; background: {{b.color}}"></div></sc-for>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+  <input type="search" aria-label="Search tests" placeholder="Search test or class name" value="{{query}}" onChange="{{search}}" style="flex: 1 1 240px; min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #b9bec8; border-radius: 6px; background: #ffffff">
+  <button onClick="{{expandAll}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #b9bec8; border-radius: 6px; background: #ffffff">Expand all</button>
+  <button onClick="{{collapseAll}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #b9bec8; border-radius: 6px; background: #ffffff">Collapse all</button>
+</div>
+
+<sc-if value="{{empty}}" hint-placeholder-val="{{false}}"><div style="padding: 32px; text-align: center; color: #535a66">No tests match this filter.</div></sc-if>
+
+<sc-for list="{{suites}}" as="suite" hint-placeholder-count="4">
+  <section style="background: #ffffff; border: 1px solid #d8dbe1; border-radius: 8px; overflow: hidden">
+    <button onClick="{{suite.toggle}}" aria-expanded="{{suite.open}}" style="width: 100%; min-height: 56px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 16px; border: 0; background: #ffffff; text-align: left; color: #16181d">
+      <span style="width: 12px; color: #535a66">{{suite.chev}}</span>
+      <span style="flex: 1 1 240px; font-weight: 600; overflow-wrap: anywhere">{{suite.name}}</span>
+      <sc-for list="{{suite.badges}}" as="g" hint-placeholder-count="2"><span style="padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; color: {{g.color}}; background: {{g.bg}}">{{g.text}}</span></sc-for>
+      <span style="color: #535a66; min-width: 60px; text-align: right">{{suite.time}}</span>
+    </button>
+    <sc-if value="{{suite.open}}" hint-placeholder-val="{{true}}">
+      <div>
+        <sc-for list="{{suite.tests}}" as="t" hint-placeholder-count="3">
+          <div style="border-top: 1px solid #e5e7eb">
+            <button onClick="{{t.toggle}}" aria-expanded="{{t.open}}" style="width: 100%; min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 8px 16px 8px 40px; border: 0; background: {{t.rowBg}}; text-align: left; color: #16181d">
+              <span style="width: 12px; color: #535a66">{{t.chev}}</span>
+              <span style="flex: none; width: 72px; font-size: 12px; font-weight: 700; color: {{t.color}}">{{t.mark}} {{t.status}}</span>
+              <span style="flex: 1; min-width: 0; overflow-wrap: anywhere; font-family: 'JetBrains Mono', monospace; font-size: 13px">{{t.name}}</span>
+              <span style="color: #535a66">{{t.time}}</span>
+            </button>
+            <sc-if value="{{t.open}}" hint-placeholder-val="{{false}}">
+              <div style="padding: 12px 16px 16px 40px; display: flex; flex-direction: column; gap: 12px">
+                <div style="color: #535a66; font-size: 13px; overflow-wrap: anywhere">{{t.cls}}</div>
+                <sc-if value="{{t.hasProblem}}" hint-placeholder-val="{{false}}">
+                  <div style="border: 1px solid {{t.color}}; border-radius: 6px; overflow: hidden">
+                    <div style="padding: 10px 12px; background: {{t.bg}}; color: {{t.color}}; overflow-wrap: anywhere">
+                      <div style="font-weight: 700">{{t.kind}}: {{t.type}}</div>
+                      <div style="margin-top: 4px; white-space: pre-wrap">{{t.message}}</div>
+                    </div>
+                    <sc-if value="{{t.trace}}" hint-placeholder-val="{{false}}"><pre tabindex="0" style="margin: 0; padding: 12px; max-height: 220px; overflow: auto; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.6">{{t.trace}}</pre></sc-if>
+                  </div>
+                </sc-if>
+                <sc-for list="{{t.logs}}" as="log" hint-placeholder-count="1">
+                  <div style="border: 1px solid #2c313c; border-radius: 6px; overflow: hidden; background: #161a22; color: #e6e8ee">
+                    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 0 8px 0 0">
+                      <button onClick="{{log.toggle}}" aria-expanded="{{log.open}}" style="flex: 1; min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border: 0; background: transparent; color: #e6e8ee; text-align: left">
+                        <span style="width: 12px">{{log.chev}}</span>
+                        <span style="font-family: 'JetBrains Mono', monospace; font-weight: 600">{{log.label}}</span>
+                        <span style="color: #aab1c0">{{log.lines}} lines</span>
+                      </button>
+                      <sc-if value="{{log.open}}" hint-placeholder-val="{{false}}">
+                        <button onClick="{{log.wrap}}" style="min-height: 32px; padding: 0 10px; border: 1px solid #4a5263; border-radius: 4px; background: transparent; color: #e6e8ee">{{log.wrapLabel}}</button>
+                        <button onClick="{{log.copy}}" style="min-height: 32px; padding: 0 10px; border: 1px solid #4a5263; border-radius: 4px; background: transparent; color: #e6e8ee">{{log.copyLabel}}</button>
+                      </sc-if>
+                    </div>
+                    <sc-if value="{{log.open}}" hint-placeholder-val="{{false}}">
+                      <div tabindex="0" style="max-height: 320px; overflow: auto; border-top: 1px solid #2c313c; padding: 8px 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.6">
+                        <sc-for list="{{log.rows}}" as="r" hint-placeholder-count="5">
+                          <div style="display: flex; gap: 12px; padding: 0 12px"><span style="flex: none; width: 32px; text-align: right; color: #80899a; user-select: none">{{r.n}}</span><span style="white-space: {{log.ws}}; min-width: 0; overflow-wrap: {{log.ow}}; color: {{r.color}}">{{r.text}}</span></div>
+                        </sc-for>
+                      </div>
+                    </sc-if>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+  </section>
+</sc-for>
+</div>
+<sc-if value="{{modalOpen}}" hint-placeholder-val="{{false}}">
+  <div onKeyDown="{{modalKey}}" onDragOver="{{dragOver}}" onDrop="{{dropOutside}}" style="position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(15, 18, 26, 0.6)">
+    <div role="dialog" aria-modal="true" aria-labelledby="up-title" style="width: 100%; max-width: 560px; max-height: 100%; display: flex; flex-direction: column; background: #ffffff; border-radius: 12px; overflow: hidden">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 20px 20px 0">
+        <div>
+          <h2 id="up-title" style="margin: 0; font-size: 18px">Upload test run</h2>
+          <div style="margin-top: 4px; color: #535a66">Add one or more JUnit XML reports from the same run.</div>
+        </div>
+        <button onClick="{{closeUpload}}" aria-label="Close" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 6px; background: transparent; color: #16181d; font-size: 22px">×</button>
+      </div>
+      <div style="padding: 16px 20px; overflow: auto; display: flex; flex-direction: column; gap: 12px">
+        <label onDragOver="{{dragOver}}" onDragLeave="{{dragLeave}}" onDrop="{{drop}}" style="display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 28px 16px; border: 2px dashed {{zoneBorder}}; border-radius: 8px; background: {{zoneBg}}; text-align: center; cursor: pointer">
+          <span style="font-weight: 600">{{zoneTitle}}</span>
+          <span style="color: #535a66">.xml files, or a .zip of reports, up to 50 MB each</span>
+          <input type="file" multiple="{{true}}" accept=".xml,.zip" onChange="{{browse}}" aria-label="Choose test result files" style="margin-top: 8px; max-width: 100%">
+        </label>
+        <sc-if value="{{noFiles}}" hint-placeholder-val="{{true}}">
+          <button onClick="{{addSamples}}" style="align-self: center; min-height: 44px; border: 0; background: transparent; color: #1d4ed8; text-decoration: underline">Preview with sample files</button>
+        </sc-if>
+        <sc-for list="{{fileRows}}" as="f" hint-placeholder-count="0">
+          <div style="display: flex; align-items: center; gap: 12px; padding: 6px 6px 6px 12px; border: 1px solid {{f.border}}; border-radius: 8px">
+            <div style="flex: 1; min-width: 0">
+              <div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; overflow-wrap: anywhere">{{f.name}}</div>
+              <div style="font-size: 12px; color: {{f.color}}">{{f.note}}</div>
+            </div>
+            <button onClick="{{f.remove}}" aria-label="{{f.removeLabel}}" style="flex: none; width: 44px; height: 44px; border: 0; background: transparent; color: #535a66; font-size: 20px">×</button>
+          </div>
+        </sc-for>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600">Run name (optional)
+          <input type="text" value="{{runName}}" onChange="{{setRunName}}" placeholder="e.g. main #1482" style="min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #b9bec8; border-radius: 6px; font-weight: 400">
+        </label>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; padding: 12px 20px; border-top: 1px solid #e5e7eb">
+        <span role="status" style="margin-right: auto; color: #535a66">{{summary}}</span>
+        <button onClick="{{closeUpload}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #b9bec8; border-radius: 6px; background: #ffffff; color: #16181d">Cancel</button>
+        <button onClick="{{submit}}" disabled="{{cantSubmit}}" style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 6px; background: {{submitBg}}; color: #ffffff; font-weight: 600">Upload</button>
+      </div>
+    </div>
+  </div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1500}}'>
+const mk = (n, f) => Array.from({ length: n }, (_, i) => f(i));
+const stamp = (i) => '12:0' + Math.floor(i / 60) + ':' + String(i % 60).padStart(2, '0');
+const payLog = mk(142, (i) => stamp(i) + (i === 139 ? ' ERROR PaymentGateway - capture rejected: expected status CAPTURED, got PENDING' : i % 23 === 11 ? ' WARN  PaymentGateway - slow response (' + (800 + i * 7) + ' ms), retrying' : ' DEBUG http-client - POST /v1/payments/capture attempt=' + (1 + i % 3) + ' requestId=req-' + (48210 + i))).join('\n');
+const dbLog = mk(387, (i) => stamp(i) + (i > 380 ? ' ERROR HikariPool - Connection is not available, request timed out' : ' INFO  HikariPool - pool stats (total=10, active=10, idle=0, waiting=' + (i % 9) + ')')).join('\n');
+const T = (name, status, time, extra) => Object.assign({ name, status, time }, extra || {});
+const DATA = [
+ { name: 'com.shop.checkout.PaymentServiceTest', tests: [
+   T('authorizesValidCard', 'passed', 0.142),
+   T('capturesAuthorizedPayment', 'failed', 2.318, { type: 'org.opentest4j.AssertionFailedError', message: 'expected: <CAPTURED> but was: <PENDING>', trace: 'org.opentest4j.AssertionFailedError: expected: <CAPTURED> but was: <PENDING>\n\tat org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)\n\tat org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1145)\n\tat com.shop.checkout.PaymentServiceTest.capturesAuthorizedPayment(PaymentServiceTest.java:88)', out: payLog }),
+   T('rejectsExpiredCard', 'passed', 0.037),
+   T('refundsPartialAmount', 'passed', 0.205) ] },
+ { name: 'com.shop.checkout.OrderRepositoryIT', tests: [
+   T('savesOrderWithLineItems', 'passed', 0.611),
+   T('findsOrdersByCustomer', 'error', 30.004, { type: 'java.sql.SQLTransientConnectionException', message: 'HikariPool-1 - Connection is not available, request timed out after 30000ms.', trace: 'java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available\n\tat com.zaxxer.hikari.pool.HikariPool.createTimeoutException(HikariPool.java:696)\n\tat com.zaxxer.hikari.pool.HikariPool.getConnection(HikariPool.java:181)\n\tat com.shop.checkout.OrderRepository.findByCustomer(OrderRepository.java:54)\n\tat com.shop.checkout.OrderRepositoryIT.findsOrdersByCustomer(OrderRepositoryIT.java:71)', out: dbLog, err: 'WARNING: connection leak detection triggered\njava.lang.Exception: Apparent connection leak detected\n\tat com.shop.checkout.OrderRepository.streamAll(OrderRepository.java:92)' }),
+   T('deletesCancelledOrders', 'skipped', 0, { type: 'Skipped', message: 'Disabled until the soft-delete migration lands' }) ] },
+ { name: 'com.shop.checkout.CartTest', tests: [
+   T('addsItemToEmptyCart', 'passed', 0.004),
+   T('mergesDuplicateItems', 'passed', 0.006),
+   T('appliesPercentageDiscount', 'passed', 0.011, { out: 'Applying discount SAVE10\nSubtotal: 120.00\nDiscount: 12.00\nTotal: 108.00' }),
+   T('removesItem', 'passed', 0.003) ] },
+ { name: 'com.shop.checkout.TaxCalculatorTest', tests: [
+   T('calculatesDomesticTax', 'passed', 0.008),
+   T('roundsHalfUp', 'failed', 0.019, { type: 'org.opentest4j.AssertionFailedError', message: 'expected: <10.13> but was: <10.12>', trace: 'org.opentest4j.AssertionFailedError: expected: <10.13> but was: <10.12>\n\tat com.shop.checkout.TaxCalculatorTest.roundsHalfUp(TaxCalculatorTest.java:42)' }),
+   T('exemptsZeroRatedGoods', 'passed', 0.005) ] }
+];
+const LOOK = {
+ passed: { color: '#146c43', bg: '#e5f4ec', mark: '✓', status: 'PASS' },
+ failed: { color: '#b42318', bg: '#fdecea', mark: '✕', status: 'FAIL' },
+ error: { color: '#8a3ffc', bg: '#f1eafe', mark: '!', status: 'ERROR' },
+ skipped: { color: '#5c6370', bg: '#eceef1', mark: '–', status: 'SKIP' }
+};
+const bad = (s) => s === 'failed' || s === 'error';
+const defaults = () => {
+  const open = {};
+  DATA.forEach((s, i) => s.tests.forEach((t, j) => { if (bad(t.status)) open['s' + i] = true; if (i === 0 && j === 1) open['t0.1'] = true; }));
+  return open;
+};
+class Component extends DCLogic {
+  state = { open: defaults(), filter: 'all', query: '', wrap: {}, copied: null, modalOpen: false, files: [], drag: false, runName: '' };
+  addFiles(list) {
+    const added = Array.from(list || []).map((f) => ({ name: f.name, size: f.size }));
+    this.setState((st) => ({ drag: false, files: st.files.filter((f) => !added.some((a) => a.name === f.name)).concat(added) }));
+  }
+  flip(key) { this.setState((st) => ({ open: { ...st.open, [key]: !st.open[key] } })); }
+  renderVals() {
+    const { open, filter, query, wrap, copied } = this.state;
+    const all = DATA.flatMap((s) => s.tests);
+    const count = (k) => all.filter((t) => t.status === k).length;
+    const stats = [['all', 'Total tests', '#16181d'], ['passed', 'Passed', LOOK.passed.color], ['failed', 'Failed', LOOK.failed.color], ['error', 'Errors', LOOK.error.color], ['skipped', 'Skipped', LOOK.skipped.color]].map(([k, label, color]) => ({
+      label, color, count: k === 'all' ? all.length : count(k), on: filter === k, border: filter === k ? '#1d4ed8' : '#d8dbe1',
+      pick: () => this.setState((st) => {
+        const o = { ...st.open };
+        if (k !== 'all') DATA.forEach((s, i) => { if (s.tests.some((t) => t.status === k)) o['s' + i] = true; });
+        return { filter: k, open: o };
+      })
+    }));
+    const q = query.trim().toLowerCase();
+    const suites = DATA.map((s, i) => {
+      const tests = s.tests.map((t, j) => ({ t, key: 't' + i + '.' + j })).filter(({ t }) => (filter === 'all' || t.status === filter) && (s.name + ' ' + t.name).toLowerCase().includes(q)).map(({ t, key }) => {
+        const logs = [['system-out', t.out], ['system-err', t.err]].filter((l) => l[1]).map(([label, body]) => {
+          const id = key + label, isOpen = !!open[id], lines = body.split('\n');
+          return {
+            label, lines: lines.length, open: isOpen, chev: isOpen ? '▾' : '▸',
+            ws: wrap[id] ? 'pre-wrap' : 'pre', ow: wrap[id] ? 'anywhere' : 'normal', wrapLabel: wrap[id] ? 'No wrap' : 'Wrap lines',
+            copyLabel: copied === id ? 'Copied' : 'Copy',
+            rows: isOpen ? lines.map((text, n) => ({ n: n + 1, text, color: text.includes('ERROR') ? '#ff9b92' : text.includes('WARN') ? '#ffd27a' : '#e6e8ee' })) : [],
+            toggle: () => this.flip(id),
+            wrap: () => this.setState((st) => ({ wrap: { ...st.wrap, [id]: !st.wrap[id] } })),
+            copy: () => { if (navigator.clipboard) navigator.clipboard.writeText(body).then(() => this.setState({ copied: id }), () => {}); }
+          };
+        });
+        const isOpen = !!open[key];
+        return { ...LOOK[t.status], name: t.name, cls: s.name, time: t.time.toFixed(3) + 's', open: isOpen, chev: isOpen ? '▾' : '▸',
+          rowBg: bad(t.status) ? LOOK[t.status].bg : '#ffffff', hasProblem: !!t.message,
+          kind: t.status === 'failed' ? 'Failure' : t.status === 'error' ? 'Error' : 'Reason', type: t.type, message: t.message, trace: t.trace || '', logs, toggle: () => this.flip(key) };
+      });
+      const n = (k) => s.tests.filter((t) => t.status === k).length;
+      const badges = [['failed', 'failed'], ['error', 'error'], ['skipped', 'skipped'], ['passed', 'passed']].filter(([k]) => n(k)).map(([k, word]) => ({ text: n(k) + ' ' + word, color: LOOK[k].color, bg: LOOK[k].bg }));
+      const isOpen = !!open['s' + i];
+      return { name: s.name, tests, badges, open: isOpen, chev: isOpen ? '▾' : '▸', time: s.tests.reduce((a, t) => a + t.time, 0).toFixed(2) + 's', toggle: () => this.flip('s' + i) };
+    }).filter((s) => s.tests.length);
+    const { modalOpen, files, drag, runName } = this.state;
+    const problem = (f) => !/\.(xml|zip)$/i.test(f.name) ? 'Unsupported type. Use .xml or .zip' : f.size > 50 * 1048576 ? 'Larger than 50 MB' : f.size === 0 ? 'File is empty' : '';
+    const size = (n) => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+    const good = files.filter((f) => !problem(f)).length;
+    const close = () => this.setState({ modalOpen: false, files: [], drag: false, runName: '' });
+    const upload = {
+      modalOpen, runName, noFiles: files.length === 0,
+      openUpload: () => this.setState({ modalOpen: true }), closeUpload: close,
+      modalKey: (e) => { if (e.key === 'Escape') close(); },
+      dragOver: (e) => { e.preventDefault(); if (e.currentTarget.tagName === 'LABEL' && !this.state.drag) this.setState({ drag: true }); },
+      dragLeave: (e) => { if (!e.currentTarget.contains(e.relatedTarget)) this.setState({ drag: false }); },
+      drop: (e) => { e.preventDefault(); e.stopPropagation(); this.addFiles(e.dataTransfer.files); },
+      dropOutside: (e) => e.preventDefault(),
+      browse: (e) => { this.addFiles(e.target.files); e.target.value = ''; },
+      addSamples: () => this.addFiles([{ name: 'TEST-checkout-service.xml', size: 186000 }, { name: 'TEST-inventory-service.xml', size: 2400000 }, { name: 'build-output.log', size: 52000 }]),
+      setRunName: (e) => this.setState({ runName: e.target.value }),
+      zoneTitle: drag ? 'Drop to add files' : 'Drag files here or choose them',
+      zoneBorder: drag ? '#1d4ed8' : '#b9bec8', zoneBg: drag ? '#e8eefc' : '#f8f9fb',
+      fileRows: files.map((f) => { const p = problem(f); return { name: f.name, note: p ? '✕ ' + p : '✓ Ready · ' + size(f.size), color: p ? '#b42318' : '#146c43', border: p ? '#b42318' : '#d8dbe1', removeLabel: 'Remove ' + f.name, remove: () => this.setState((st) => ({ files: st.files.filter((x) => x.name !== f.name) })) }; }),
+      summary: files.length ? good + ' ready' + (files.length > good ? ', ' + (files.length - good) + ' will be skipped' : '') : 'No files selected',
+      cantSubmit: good === 0, submitBg: good ? '#1d4ed8' : '#6b7280',
+      submit: close
+    };
+    return {
+      ...upload,
+      stats, suites, query, empty: suites.length === 0,
+      verdict: '✕ Run failed: ' + (count('failed') + count('error')) + ' of ' + all.length + ' tests',
+      bar: ['passed', 'failed', 'error', 'skipped'].map((k) => ({ n: count(k), color: LOOK[k].color })),
+      barLabel: count('passed') + ' passed, ' + count('failed') + ' failed, ' + count('error') + ' errors, ' + count('skipped') + ' skipped',
+      search: (e) => { const v = e.target.value; this.setState((st) => { const o = { ...st.open }; if (v) DATA.forEach((s, i) => { o['s' + i] = true; }); return { query: v, open: o }; }); },
+      expandAll: () => { const o = {}; DATA.forEach((s, i) => { o['s' + i] = true; s.tests.forEach((t, j) => { o['t' + i + '.' + j] = true; }); }); this.setState({ open: o }); },
+      collapseAll: () => this.setState({ open: {} })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+/* Design tokens for the css-modules side of the app (SHU-153 §5).
+ *
+ * Every mockup value consumed by plain elements + css-modules lives
+ * exactly once here. theme.ts owns the MUI-facing tokens that MUI's
+ * own color math needs as real hexes (palette entries); anything both
+ * sides need is declared here and referenced from theme.ts style
+ * overrides as var(--tv-…).
+ */
+:root {
+  --tv-ink: #16181d;
+  --tv-red: #b42318;
+  --tv-green: #146c43;
+  --tv-purple: #8a3ffc;
+  --tv-grey: #5c6370;
+  --tv-text-secondary: #535a66;
+  --tv-page-bg: #f4f5f7;
+  --tv-card-bg: #ffffff;
+  --tv-border: #d8dbe1;
+  --tv-badge-failed-bg: #fdecea;
+  --tv-badge-passed-bg: #e5f4ec;
+  --tv-badge-error-bg: #f1eafe;
+  --tv-badge-skipped-bg: #eceef1;
+  --tv-link: #1d4ed8;
+  --tv-link-hover: #1e3a8a;
+  --tv-button-border: #b9bec8;
+  --tv-skeleton-bg: #eceef1;
+  --tv-zone-bg: #f8f9fb;
+  --tv-row-divider: #e5e7eb;
+  --tv-drop-bg: #e8eefc;
+  --tv-console-bg: #161a22;
+  --tv-console-text: #e6e8ee;
+  --tv-console-muted: #aab1c0;
+  --tv-console-border: #2c313c;
+  --tv-console-tool-border: #4a5263;
+  --tv-console-line-number: #80899a;
+  --tv-console-error: #ff9b92;
+  --tv-console-warn: #ffd27a;
+}

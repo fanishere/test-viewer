@@ -1,0 +1,183 @@
+/* Upload modal overrides for the MUI Dialog surface (mockup modal):
+ * the paper carries the chrome; the backdrop dims. MUI slotProps route
+ * these class names from UploadModal.tsx. */
+
+.paper {
+  width: 100%;
+  max-width: 560px;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--tv-card-bg);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.backdrop {
+  background: rgba(15, 18, 26, 0.6);
+  z-index: 10;
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 20px 20px 0;
+}
+
+.title {
+  margin: 0;
+  font-size: 18px;
+}
+
+.hint {
+  margin-top: 4px;
+  color: var(--tv-text-secondary);
+}
+
+.closeButton {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--tv-ink);
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.body {
+  padding: 16px 20px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dropZone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 28px 16px;
+  border: 2px dashed var(--tv-button-border);
+  border-radius: 8px;
+  background: var(--tv-zone-bg);
+  text-align: center;
+  cursor: pointer;
+}
+
+.zoneTitle {
+  font-weight: 600;
+}
+
+.zoneHint {
+  color: var(--tv-text-secondary);
+}
+
+.fileInput {
+  margin-top: 8px;
+  max-width: 100%;
+}
+
+.fileRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 6px 6px 12px;
+  border: 1px solid var(--tv-border);
+  border-radius: 8px;
+}
+
+.fileInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.fileName {
+  font-family: var(--font-mono), "JetBrains Mono", monospace;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.fileNote {
+  font-size: 12px;
+}
+
+.removeButton {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--tv-text-secondary);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.apiError {
+  padding: 10px 12px;
+  border: 1px solid var(--tv-red);
+  border-radius: 6px;
+  background: var(--tv-badge-failed-bg);
+  color: var(--tv-red);
+}
+
+.nameLabel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.nameInput {
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border: 1px solid var(--tv-button-border);
+  border-radius: 6px;
+  font-weight: 400;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--tv-row-divider);
+}
+
+.summary {
+  margin-right: auto;
+  color: var(--tv-text-secondary);
+}
+
+.cancelButton {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--tv-button-border);
+  border-radius: 6px;
+  background: var(--tv-card-bg);
+  color: var(--tv-ink);
+  cursor: pointer;
+}
+
+.submitButton {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--tv-link);
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.submitButton:disabled {
+  background: #6b7280;
+  cursor: default;
+}

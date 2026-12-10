@@ -1,0 +1,101 @@
+/* Header block of the run detail page (mockup Main.dc.html): back-link,
+ * title/subtitle, verdict pill, upload button, stat cards, proportion
+ * bar. Hex values live in app/globals.css as --tv-* tokens. */
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.title {
+  margin: 0;
+  font-size: 24px;
+}
+
+.subtitle {
+  color: var(--tv-text-secondary);
+  margin-top: 4px;
+}
+
+.headerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.verdictFailed,
+.verdictPassed,
+.verdictEmpty {
+  min-height: 44px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  padding: 8px 14px;
+  border-radius: 6px;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.verdictFailed {
+  background: var(--tv-red);
+}
+
+.verdictPassed {
+  background: var(--tv-green);
+}
+
+.verdictEmpty {
+  background: var(--tv-grey);
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.statCard {
+  text-align: left;
+  padding: 14px 16px;
+  background: var(--tv-card-bg);
+  border: 2px solid var(--tv-border);
+  border-radius: 8px;
+  color: var(--tv-ink);
+  cursor: pointer;
+}
+
+.statCard[aria-pressed="true"] {
+  border-color: var(--tv-link);
+}
+
+.statCount {
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.statLabel {
+  color: var(--tv-text-secondary);
+}
+
+.bar {
+  display: flex;
+  height: 10px;
+  gap: 2px;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.barPart {
+  flex: 1 1 0;
+}

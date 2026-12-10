@@ -1,0 +1,78 @@
+/* Run-card column + async states (card interiors live in
+ * TestRunOverview.module.css; the page shell in
+ * app/pages/TestRunListPage.module.css).
+ */
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Skeleton/empty/error boxes reuse the run card's chrome (SHU-153 §5:
+ * one home per mockup value). */
+.skeletonCard {
+  composes: card from "./TestRunOverview.module.css";
+}
+
+.stateBox {
+  composes: card from "./TestRunOverview.module.css";
+  padding: 32px 16px;
+  text-align: center;
+  color: var(--tv-text-secondary);
+}
+
+.skeletonLine {
+  height: 12px;
+  border-radius: 6px;
+  background: var(--tv-skeleton-bg);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.skeletonWide {
+  width: 55%;
+}
+
+.skeletonBar {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--tv-skeleton-bg);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.retryButton {
+  margin-top: 12px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 6px;
+  border: 1px solid var(--tv-button-border);
+  background: var(--tv-card-bg);
+  color: var(--tv-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.range {
+  color: var(--tv-text-secondary);
+}

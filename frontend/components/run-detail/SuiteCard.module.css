@@ -1,0 +1,48 @@
+/* Suite section card (mockup): white card, hairline border, header row
+ * with chevron + name + count badges + time. */
+
+.suite {
+  background: var(--tv-card-bg);
+  border: 1px solid var(--tv-border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.header {
+  width: 100%;
+  min-height: 56px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border: 0;
+  background: var(--tv-card-bg);
+  text-align: left;
+  color: var(--tv-ink);
+  cursor: pointer;
+}
+
+.chevron {
+  width: 12px;
+  color: var(--tv-text-secondary);
+}
+
+.name {
+  flex: 1 1 240px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.badge {
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.time {
+  color: var(--tv-text-secondary);
+  min-width: 60px;
+  text-align: right;
+}

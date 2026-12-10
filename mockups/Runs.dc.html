@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>All test runs</title>
+<link rel="stylesheet" href="./vendor/google-fonts/fonts.css">
+<script src="./vendor/open-from-disk.js" data-key="06d11e62-5d53-430b-bb37-10539c4b063a" data-page="Runs.dc.html" onerror="if(location.protocol==='file:')document.addEventListener('DOMContentLoaded',function(){document.body.textContent='This page needs the files beside it. Extract the whole .zip file first, then open the page from the extracted folder.'})"></script>
+<script src="./vendor/react.js"></script>
+<script src="./vendor/react-dom.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1d4ed8}a:hover{color:#1e3a8a}
+button{font:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #f4f5f7; color: #16181d; font-family: Inter, system-ui, sans-serif; font-size: 14px">
+<div style="max-width: 1120px; margin: 0 auto; padding: 32px 20px; display: flex; flex-direction: column; gap: 16px">
+  <header>
+    <h1 style="margin: 0; font-size: 24px">All test runs</h1>
+    <div style="color: #535a66; margin-top: 4px">Newest received first · sample data</div>
+  </header>
+  <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px">
+    <sc-for list="{{rows}}" as="r" hint-placeholder-count="10">
+      <li style="background: #ffffff; border: 1px solid #d8dbe1; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px">
+          <span style="padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 700; color: {{r.color}}; background: {{r.badgeBg}}">{{r.result}}</span>
+          <a href="Main.dc.html" style="font-size: 16px; font-weight: 600">{{r.name}}</a>
+          <span style="margin-left: auto; color: #535a66">Received {{r.received}}</span>
+        </div>
+        <div role="img" aria-label="{{r.barLabel}}" style="display: flex; height: 8px; gap: 2px; border-radius: 4px; overflow: hidden">
+          <sc-for list="{{r.bar}}" as="b" hint-placeholder-count="2"><div style="flex: {{b.n}} 1 0; background: {{b.color}}"></div></sc-for>
+        </div>
+        <dl style="margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 12px">
+          <sc-for list="{{r.stats}}" as="x" hint-placeholder-count="7">
+            <div><dt style="font-size: 12px; color: #535a66">{{x.label}}</dt><dd style="margin: 2px 0 0; font-size: 18px; font-weight: 600; color: {{x.color}}">{{x.value}}</dd></div>
+          </sc-for>
+        </dl>
+        <div style="font-size: 12px; color: #535a66; overflow-wrap: anywhere">{{r.meta}}</div>
+      </li>
+    </sc-for>
+  </ul>
+  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
+    <div role="status" style="color: #535a66">{{range}}</div>
+    <nav aria-label="Pagination" style="display: flex; flex-wrap: wrap; gap: 6px">
+      <button onClick="{{prev}}" disabled="{{isFirst}}" style="min-width: 44px; min-height: 44px; padding: 0 12px; border-radius: 6px; border: 1px solid #b9bec8; background: #ffffff; color: #16181d">Previous</button>
+      <sc-for list="{{pages}}" as="p" hint-placeholder-count="5">
+        <button onClick="{{p.go}}" aria-current="{{p.current}}" style="min-width: 44px; min-height: 44px; padding: 0 12px; border-radius: 6px; border: 1px solid {{p.border}}; background: {{p.bg}}; color: {{p.color}}">{{p.n}}</button>
+      </sc-for>
+      <button onClick="{{next}}" disabled="{{isLast}}" style="min-width: 44px; min-height: 44px; padding: 0 12px; border-radius: 6px; border: 1px solid #b9bec8; background: #ffffff; color: #16181d">Next</button>
+    </nav>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":2100}}'>
+const PER = 10;
+const RUNS = Array.from({ length: 47 }, (_, i) => {
+  const at = new Date(Date.UTC(2026, 11, 8, 12, 2) - i * 7.4 * 3600000);
+  const first = i === 0;
+  return { at, name: 'main #' + (1482 - i), total: 14, failed: first ? 3 : i % 7 === 3 ? 1 : i % 11 === 5 ? 2 : 0, secs: first ? 33.4 : 3 + (i * 13 % 29) / 10 };
+}).sort((a, b) => b.at - a.at);
+class Component extends DCLogic {
+  state = { page: 1 };
+  renderVals() {
+    const count = Math.ceil(RUNS.length / PER), page = this.state.page, start = (page - 1) * PER;
+    const go = (n) => () => this.setState({ page: Math.min(count, Math.max(1, n)) });
+    return {
+      rows: RUNS.slice(start, start + PER).map((r) => {
+        const first = r === RUNS[0];
+        const errors = first ? 1 : r.failed > 1 ? 1 : 0, failures = r.failed - errors, skipped = first ? 1 : 0;
+        const passed = r.total - r.failed - skipped;
+        const ink = '#16181d', red = '#b42318', green = '#146c43', purple = '#8a3ffc', grey = '#5c6370';
+        const stat = (label, value, color) => ({ label, value, color: value === 0 ? grey : color });
+        return {
+          received: r.at.toLocaleString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }),
+          name: r.name, result: r.failed ? '✕ FAILED' : '✓ PASSED', color: r.failed ? red : green, badgeBg: r.failed ? '#fdecea' : '#e5f4ec',
+          stats: [stat('Tests', r.total, ink), stat('Passed', passed, green), stat('Failed', failures, red), stat('Errors', errors, purple), stat('Skipped', skipped, grey), stat('Suites', 4, ink), stat('Duration', r.secs.toFixed(1) + 's', ink)],
+          bar: [[passed, green], [failures, red], [errors, purple], [skipped, grey]].filter((b) => b[0]).map(([n, color]) => ({ n, color })),
+          barLabel: passed + ' passed, ' + failures + ' failed, ' + errors + ' errors, ' + skipped + ' skipped',
+          meta: 'File: TEST-checkout-service.xml · Host: ci-runner-0' + (first ? 3 : 1 + r.total % 4)
+        };
+      }),
+      range: 'Showing ' + (start + 1) + '–' + Math.min(start + PER, RUNS.length) + ' of ' + RUNS.length + ' runs',
+      pages: Array.from({ length: count }, (_, i) => { const on = i + 1 === page; return { n: i + 1, go: go(i + 1), current: on ? 'page' : 'false', bg: on ? '#1d4ed8' : '#ffffff', color: on ? '#ffffff' : '#16181d', border: on ? '#1d4ed8' : '#b9bec8' }; }),
+      prev: go(page - 1), next: go(page + 1), isFirst: page === 1, isLast: page === count
+    };
+  }
+}
+</script>
+</body>
+</html>
