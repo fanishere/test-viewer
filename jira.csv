@@ -1,0 +1,281 @@
+Issue Type,Issue key,Issue id,Summary,Description
+Task,SHU-158,10233,ui updates,"*Acceptance Criteria*
+
+* move upload button to lists page. test results page should not have the button anymore
+* make test run cards on the test runs page clickable
+* fix blocking route in {{app/runs/[id]/page.tsx}} by wrapping it in a suspense"
+Task,SHU-156,10231,import junit xml results,"Build {{POST /api/testruns/}} to support uploading and parsing JUnit XML test results into {{test_run}} / {{test_suite_run}} / {{test_case_run}}.
+
+Refined via design review (grill) 12-09; supersedes the original raw-body wording.
+
+h3. Request
+
+{{multipart/form-data}} with:
+
+* one or more {{.xml}} parts *or* exactly one {{.zip}} part (never both)
+* optional {{name}} field (run name)
+* file kind decided by filename extension only (case-insensitive); declared content-type is ignored
+* total upload size < 30 MB, else 400
+* zip handling: ignore directory entries and macOS junk ({{__MACOSX/}}, {{.DS_Store}}); reject any other non-{{.xml}} entry; uncompressed total capped at 100 MB (zip-bomb guard)
+
+h3. Parsing
+
+* lxml, hardened: {{resolve_entities=False}}, {{no_network=True}}, {{huge_tree=False}}
+* assume Jenkins JUnit XSD, but strict only on: XML well-formedness, required {{name}} attributes ({{testsuite@name}}, {{testcase@name}}), and at least 1 suite per upload; unknown elements/attributes are tolerated
+* never trust reporter count attributes — recompute totals from rows
+* {{result}} derived from child-element presence, checked in order: {{<error>}} maps to ERROR, {{<failure>}} maps to FAILED, {{<skipped>}} maps to SKIPPED, none maps to PASSED (skips are not failures)
+* multiple {{<failure>}}/{{<error>}} children stored in {{failures}} JSONB in document order as {{{""kind"":""failure|error"",""type"":…,""message"":…,""trace"":…}}}
+* nested {{testsuites}} flattened with prefixed names ({{parent :: child}}); same-name suites from different files stay separate rows (no merging)
+* run name precedence: multipart {{name}} field, else first non-null {{testsuites@name}} across files, else NULL
+* run-level {{host}} promoted from first non-null {{hostname}} (nullable)
+
+h3. Times
+
+* {{duration_s}} (DOUBLE PRECISION seconds) = {{time}} attribute on case and suite; NULL when absent
+* suite {{start_at}} = {{suite@timestamp}}; NULL when absent
+* suite {{end_at}} = start + {{suite@time}} when both present, else start + sum(case durations), else NULL
+* case {{start_at}} = suite {{start_at}} + sum of preceding sibling case durations (NULL when the suite has no timestamp); case {{end_at}} = case {{start_at}} + own {{duration_s}}
+
+h3. Errors
+
+Fail fast on the first problem; nothing persists unless every file parses.
+
+* every validation failure is a 400 with the uniform body below (including oversize — no 413)
+* parse errors are user-friendly and carry the originating file and line number
+
+{code:json}{
+  ""status"": 400,
+  ""errors"": [
+    {""message"": ""Upload xml file or zip of xml files only.""}
+  ]
+}{code}
+
+h3. Success
+
+{{201}} with a run summary:
+
+{code:json}{
+  ""id"": 123,
+  ""name"": ""pytest tests"",
+  ""received_at"": ""2026-12-09T15:04:05Z"",
+  ""totals"": {""tests"": 10, ""passed"": 7, ""failed"": 2, ""errored"": 0, ""skipped"": 1}
+}{code}
+
+Every POST creates a new run — no dedup.
+
+h3. Schema changes (already applied to schema.sql 12-09)
+
+* {{test_case_run}}: + {{classname TEXT NULL}}, + {{duration_s DOUBLE PRECISION NULL}}
+* {{test_suite_run}}: + {{duration_s DOUBLE PRECISION NULL}}, + {{system_out TEXT[] NULL}}, + {{system_err TEXT[] NULL}}
+* {{test_run.source_files_url}}: NOT NULL dropped; importer writes NULL (file storage is a future ticket)
+
+The running dev Postgres volume was initialized with the old schema; reset it ({{docker compose down -v && docker compose up -d db}}) or apply equivalent ALTERs before testing. No ingest writer existed before this ticket, so no migration path is needed.
+
+h3. Out of scope
+
+* auth on the endpoint (single-user tool, consistent with /health)
+* storing the uploaded files / object storage (future ticket fills {{source_files_url}})
+* mockup copy updates (""50 MB each"" to ""30 MB total"") — belong to the UI ticket"
+Task,SHU-154,10229,results page,"h2. 1. Architecture & data flow
+
+* Run detail page at {{app/runs/[id]/page.tsx}} — replaces the 3-line stub SHU-153 leaves there. (Body corrected 12-09: earlier draft named TestRunListPage + the list endpoint, which are SHU-153/SHU-152 scope.)
+* Consumes {{GET /api/testruns/{id}}} (landed in SHU-152) directly via {{app/lib/api.ts}} — no Next proxy, no BFF.
+* Blocked by SHU-153 (list page): theme, api client, fonts, and test setup land there first.
+
+h2. 2. API addition (backend touch in this ticket)
+
+{{GET /api/testruns/{id}}} gains {{skip}} on each test:
+
+{noformat}""skip"": {""type"": ""Skipped"", ""message"": ""Disabled until …"", ""reason"": null} | null{noformat}
+
+* Mirrors the stored {{test_case_run.skip}} JSONB; null for non-skipped cases.
+* {{failure}} stays fault-only (error/failure kinds) — a skip is an outcome, not a fault; the parser's separation is preserved.
+* Extend the detail-endpoint tests; note the field in the README API section.
+
+h2. 3. Files
+
+* {{app/runs/[id]/page.tsx}} — route; renders {{<TestRunDetailPage/>}}
+* {{app/pages/TestRunDetailPage.tsx}} — client component: react-query fetch, filter/search/expand state, upload-modal wiring
+* {{app/components/TestRunSummary.tsx}} (+ {{.module.css}}) — back-link, header, subtitle, verdict pill, stats-filter cards, proportion bar
+* {{app/components/SuiteCard.tsx}} (+ {{.module.css}}) — collapsible suite: chevron, name, count badges, time
+* {{app/components/TestCaseRow.tsx}} (+ {{.module.css}}) — row + expanded body: classname, problem box, trace, log consoles
+* {{app/components/LogConsole.tsx}} (+ {{.module.css}}) — dark system-out/err viewer: line numbers, ERROR/WARN line coloring, wrap toggle, copy
+* {{app/components/UploadModal.tsx}} (+ {{.module.css}}) — MUI Dialog based; built reusable — list-page wiring is a separate ticket
+
+h2. 4. Page behavior
+
+* Verdict pill: red {{✕ Run failed: {failed+errors} of {tests} tests}} when failed+errors > 0; green {{✓ Run passed: {tests} of {tests} tests}} otherwise; grey {{No tests}} when totals.tests = 0.
+* Default-open: suites containing failed/error cases open, and every failed/error test row auto-open; skipped rows stay collapsed.
+* Stats cards act as status filter ({{aria-pressed}}); filter ANDs with search. Client state only — no URL sync. Stat-card pick opens suites containing matching cases.
+* Search matches suite name + test name, case-insensitive substring (mockup rule); typing a query opens all suites.
+* Expand all / Collapse all exactly per the mockup handlers (suites + test rows).
+* Skipped cases: problem box kind {{Reason}} — {{Reason: {skip.type}}} + message, falling back to {{skip.reason}} when message is null.
+* NULL durations render {{—}} (suite header time and test row time).
+* Subtitle {{{name} · received Dec 8, 2026, 12:02 PM}} in UTC — drop {{· sample data}}.
+* Async states: skeleton while loading; error + retry; 404 (incl. non-numeric id) → ""Test run not found"" panel with back-link.
+
+h2. 5. Upload modal
+
+* MUI {{Dialog}} — the noted exception beyond Pagination (SHU-153 §5 exception clause).
+* POSTs to {{/api/testruns/}} (SHU-156 contract). On 201 → {{router.push('/runs/{id}')}} and invalidate the runs-list react-query cache.
+* Client-side validation mirrors backend limits and wording: 30 MB total ({{Upload exceeds 30 MB limit.}}), .xml/.zip only. Drop {{Preview with sample files}}.
+* API 400 → {{role=""alert""}} row showing first {{errors[0].message}}, files kept for correction; network failure → generic retry message.
+
+h2. 6. Styling & fonts
+
+* Inter = theme font (SHU-153). JetBrains Mono added via {{next/font}} (weights 400, 600) as a separate code-font token — test names, traces, log consoles.
+* css-modules for all non-MUI pieces; palette hexes only in {{app/theme.ts}} / css-module {{:root}} vars (SHU-153 §5 rules).
+* Design fidelity to {{mockups/Main.dc.html}}: 44px touch targets, badge/pill/box colors, log console chrome (#161a22 bg, line-number gutter, ERROR {{#ff9b92}} / WARN {{#ffd27a}} / default {{#e6e8ee}}).
+
+h2. 7. Testing
+
+* Vitest + Testing Library per SHU-153 §6 conventions; mock {{app/lib/api.ts}}, not {{global.fetch}}.
+* Behavior coverage: verdict pill branches (failed / passed / no-tests); default-open rule; filter+search composition and empty state (""No tests match this filter.""); skip reason rendering; null duration {{—}}; LogConsole wrap/copy; UploadModal validation, 400 alert, success navigation; 404 panel.
+* Backend: detail-endpoint test extended for {{skip}}.
+
+h2. 8. Acceptance criteria
+
+# {{/runs/{id}}} renders seed run 1 (""main #1482"") matching {{mockups/Main.dc.html}}: suites, badges, failure boxes, traces, both log consoles with line coloring.
+# {{skip}} present in the detail JSON; the skipped case renders its Reason box.
+# Upload modal round-trips against the real POST endpoint and navigates to the new run.
+# {{npx tsc --noEmit}} clean; {{npm run lint}} clean; {{vitest run}} green; backend {{pytest}} green.
+# No FastAPI changes beyond the {{skip}} field and its tests.
+# SHU-153's stub replaced; back-link targets {{/}}."
+Task,SHU-153,10228,list page,"h2. 1. Architecture & data flow
+
+* Browser calls FastAPI *directly* — no Next proxy, no BFF. Base URL from {{NEXT_PUBLIC_API_URL}} (default {{http://localhost:8000}}), defined in exactly one place: {{app/lib/api.ts}}.
+
+h2. 2. Files
+
+* {{app/page.tsx}} — route; renders {{<TestRunListPage/>}}
+* {{app/pages/TestRunListPage.tsx}} — client component
+* {{app/components/TestRunOverview.tsx}} (+ {{.module.css}}) — one run card
+* {{app/components/TestRunOverviewList.tsx}} (+ {{.module.css}})
+* {{app/components/Pagination.tsx}} (+ {{.module.css}}) — number buttons + the range-status line (“Showing 1–10 of 47 runs”)
+* {{app/runs/[id]/page.tsx}} — 3-line server-component stub (“Run detail — coming in SHU-154”) so row links never 404 mid-development
+* {{app/lib/api.ts}} — fetch client + shared types
+* {{app/theme.ts}} — one shared MUI theme
+* *No Footer component* — dropped from the original component list; neither mockup has one.
+
+h2. 3. GET /api/testruns contract (authoritative for SHU-152)
+
+{noformat}GET /api/testruns?page=1&per_page=10
+200 →
+{
+  ""runs"": [{
+    ""id"": 1,
+    ""name"": ""main #1482"",          // nullable → UI shows ""(unnamed run)""
+    ""received_at"": ""2026-12-08T12:02:00Z"",
+    ""totals"": {""tests"": 14, ""passed"": 10, ""failed"": 3, ""errors"": 1, ""skipped"": 1},
+    ""suites"": 4,
+    ""duration_s"": 33.4,            // nullable
+    ""host"": ""ci-runner-03""          // nullable
+  }],
+  ""page"": 1, ""per_page"": 10, ""total"": 47
+}{noformat}
+
+Rules: flat envelope (no nested {{pagination}} object). Totals and {{suites}} recomputed from stored rows — never the XML count attributes. {{host}} = first non-null suite host. {{duration_s}} = sum of suite {{duration_s}}, NULL when every suite is NULL. Order: {{received_at DESC, id DESC}}. Badge is FAILED iff {{failed + errors > 0}}. Meta line omits {{File:}} while {{source_files_url}} is NULL (render {{Host: …}} only). Date format per mockup: {{Dec 8, 2026, 12:02 PM}} in *UTC*. {{page}} clamped to {{1..totalPages}}; missing/non-numeric → 1.
+
+h2. 4. Page behavior
+
+* Pagination is URL-synced ({{/?page=2}} via {{useSearchParams}}); {{per_page}} fixed at 10; MUI compact number window (fidelity to mockup values, not its render-all-numbers pathology).
+* Row name links to {{/runs/{id}}} via next/link.
+* Async states in scope: skeleton cards while loading, error + retry, empty state (""No test runs yet"").
+* Header subtitle: ""Newest received first"" — drop the mockup's ""· sample data"".
+* QueryClient created per provider via {{useState}} (SSR-safe), default {{staleTime}} 30s.
+
+h2. 5. Styling
+
+* Remove Tailwind (import + deps). Inter via {{next/font}} (weights 400–700).
+* MUI v9: {{AppRouterCacheProvider}} from {{@mui/material-nextjs/v16-appRouter}} → {{ThemeProvider}} → {{CssBaseline}}, once in {{app/layout.tsx}}.
+* One shared {{app/theme.ts}} mapping the mockup palette. Hex values live only there or in css-modules {{:root}} vars — single source per value (theme owns MUI-facing tokens, css-modules own card/bar/layout values). Palette: ink {{#16181d}}, red {{#b42318}}, green {{#146c43}}, purple {{#8a3ffc}}, grey {{#5c6370}}, page bg {{#f4f5f7}}, card {{#ffffff}}, border {{#d8dbe1}}.
+* Boundary: MUI only for {{Pagination}} (props only, no {{sx}}); badge, stacked bar, cards, stats grid are plain elements + css-modules replicating mockup values. If an MUI internal truly can't be styled without {{sx}}, a per-component exception is allowed and noted in the ticket.
+* MUI Pagination sized to the mockup's 44px touch targets.
+
+h2. 6. Testing
+
+* *Vitest 5* + {{@vitejs/plugin-react}} + jsdom 31 + {{@testing-library/react}} + {{vite-tsconfig-paths}}, {{@types/node}} bumped to 24 (Next 16's own testing guide recipe; local Node 26.12.1 verified). The assignment named Jest, but {{next/jest}} is experimental in Next 16 — swap rationale recorded here.
+* Behavior tests for all three components: TestRunOverview (badge/bar/stats/meta edges: FAILED badge, null name → ""(unnamed run)"", null host → meta without {{Host:}}), Pagination (prev/next disabled states, {{onPageChange}} fires, {{aria-current=""page""}}), TestRunOverviewList (loading skeletons, empty, error+retry, rows rendered).
+* Page tests mock {{app/lib/api.ts}} via {{vi.mock}} — not {{global.fetch}}. Component tests use no mocks.
+* Script: {{""test"": ""vitest run""}}.
+
+h2. 7. Dependencies to add
+
+||package||why||
+|{{@mui/material}}, {{@mui/material-nextjs}}, {{@emotion/react}}, {{@emotion/styled}}, {{@emotion/cache}}, {{@emotion/server}}|UI (v9; bridge entry {{v16-appRouter}} verified)|
+|{{vitest}}, {{@vitejs/plugin-react}}, {{jsdom@31}}, {{@testing-library/react}}, {{@testing-library/dom}}, {{@testing-library/jest-dom}}, {{vite-tsconfig-paths}}, {{@types/node@24}}|testing (dev)|
+
+Remove: {{tailwindcss}}, {{@tailwindcss/turbopack}} (import + deps + {{next.config.ts}} turbopack rules); keep {{typescript}}, {{eslint}}.
+
+h2. 8. Acceptance criteria
+
+# {{npm run dev}} + {{docker compose up -d}} → {{/}} renders the mockup's design from real POSTed data once SHU-152 lands; until then the page shows loading/empty/error states correctly against a stopped or empty API.
+# All §2 files exist; {{app/page.tsx}} delegates to {{TestRunListPage}}.
+# {{npx tsc --noEmit}} clean; {{npm run lint}} clean; {{vitest run}} green.
+# No FastAPI route changes except the CORS middleware + {{CORS_ORIGINS}} setting.
+# Tailwind fully removed; Inter active; no Geist references.
+# Design-fidelity check against {{mockups/Runs.dc.html}}: colors, spacing, badge/bar/stats values, 44px targets, {{aria-current}}, {{role=""status""}} range line.
+# Tests cover §6's listed behaviors.
+# Link {{/runs/{id}}} resolves to the stub page."
+Task,SHU-152,10227,GET api endpoints,"Build these 2 api endpoints to serve the two mockups: Runs.dc.html (SHU-153 list page) and Main.dc.html (SHU-154 results page)
+
+GET /api/testruns?page=&per_page=
+
+* page >= 1 default 1; per_page 1..100 default 10 (out of range → 422)
+* ORDER BY received_at DESC, id DESC
+* 200 envelope: {items, total, page, per_page, total_pages}
+* Row: id, name, host, received_at, source_files_url, verdict, counts{total,passed,failed,error,skipped,suites}, duration_seconds
+* verdict = ""failed"" if failed+error > 0 else ""passed""; computed, not stored
+
+GET /api/testruns/{id}
+
+* 404 {""detail"": ""test run not found""} when absent
+* 200: run header (same fields as list row) + suites[] ordered by id: {id, name, duration_seconds, tests: [{id, name, result, duration_seconds, failure{type,message,trace}|null, system_out|null, system_err|null}]}
+* result lowercase passed|failed|error|skipped
+* durations = SUM(end_at - start_at) over case intervals, rolled up
+
+Tests (pytest; prerequisite: dockerized DB on :5500, documented)
+
+* list: empty envelope; newest-first ordering with id tiebreak; page math on seeded fixture set; per_page bounds → 422; defaults applied
+* detail: 404; golden shape (counts sum to total, lowercase casing, nullable fields null); verdict rules incl. skipped-only run → passed
+* Fixtures truncate + insert per test
+
+Add CORSMiddleware to the api. Have it respect CORS_ORIGINS env variable defaulting to localhost 3000
+
+Seed
+
+db/seed.sql: 47 deterministic mockup-shaped runs (""main #1482"" newest, 4 suites / 14 tests incl. 2 failed + 1 error + 1 skipped on run 1), psql-able for dev/demo; not auto-mounted."
+Task,SHU-149,10224,dockerized fastapi ,"Init a fastapi at /api in the repo.It should be runnable in docker.
+
+Load secrets from .env file into an object based off of Pydantic BaseSettings class. Class attributes should be SecretStr
+
+Use psycopg to create a db connection pool on app init (connect to the dockerized postgres instance)
+
+Add just a health endpoint right now so we can validate successful app startup."
+Task,SHU-148,10223,dockerized postgres with schema,"Make a postgres dockerized container exposed at a port 5500 locally
+
+Make an .env.example file and .env file. Add POSTGRES_USER and POSTGRES_PASSWORD to them. The postgres container in the docker-compose should inject that .env file
+
+Make a schema file at schema.sql and load the schema file.
+
+TestRun
+
+* id
+* received_at
+* source files url
+
+TestSuiteRun
+
+* id
+* name
+* testrun_id
+* start_at
+* end_at
+
+TestRun
+
+* id
+* name
+* start_at
+* end_at
+* result"

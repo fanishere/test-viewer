@@ -51,6 +51,7 @@ already initialized by `schema.sql`:
 docker exec -i test-viewer-db psql -U test_viewer -d test_viewer < db/seed.sql
 ```
 
-## AI Skills Used For Development
+## AI Skills/Specs Used For Development
 
 AI Skills used for development located in .agents/
+Specs are located in jira.csv
