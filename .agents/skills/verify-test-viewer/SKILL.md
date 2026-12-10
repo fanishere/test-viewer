@@ -102,7 +102,9 @@ List page `http://localhost:3003/`:
   Previous/Next; page state lives in the URL (`/?page=N`, page 1 → `/`).
 
 Detail page `http://localhost:3003/runs/{id}` (client-fetched — the SSR
-HTML only contains the skeleton, so assert after load):
+HTML only contains the skeleton, so assert after load; in the headless CDP
+browser a hard full-page load can stay blank — load `/` first and click
+the run-card link instead):
 
 - back link "← All test runs"; `h1` "Test results"; subtitle
   "<name or (unnamed run)> · received <date>";

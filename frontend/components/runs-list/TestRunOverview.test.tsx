@@ -63,10 +63,10 @@ describe("TestRunOverview", () => {
     expect(screen.getByText("Host: ci-runner-03")).toBeInTheDocument();
   });
 
-  it("omits the Received line's timezone by formatting in UTC", () => {
+  it("renders the Received line in the browser's local timezone", () => {
     render(<TestRunOverview run={makeRun()} />);
     expect(
-      screen.getByText("Received Dec 8, 2026, 12:02 PM"),
+      screen.getByText("Received Dec 8, 2026, 7:02 AM"),
     ).toBeInTheDocument();
   });
 

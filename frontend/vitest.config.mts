@@ -7,5 +7,7 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     setupFiles: ["./test/setup.ts"],
+    //Pin a non-UTC zone for testing non-UTC behavior
+    env: { TZ: "America/New_York" },
   },
 });

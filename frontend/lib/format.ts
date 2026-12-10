@@ -1,13 +1,13 @@
 import type { TestRunSummary } from "./api";
 
-/** "Dec 8, 2026, 12:02 PM" in UTC — the mockup's date format (§3).
+/** "Dec 8, 2026, 12:02 PM" in the browser's local timezone — the mockup's
+ * date format (§3). Naive ISO strings are treated as UTC (server convention).
  * Presentation helper: lives beside the display code, not the transport.
  */
 export function formatReceivedAt(iso: string): string {
   const utc =
     iso.endsWith("Z") || iso.endsWith("z") ? iso : `${iso}+00:00`;
   return new Date(utc).toLocaleString("en-US", {
-    timeZone: "UTC",
     month: "short",
     day: "numeric",
     year: "numeric",
